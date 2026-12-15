@@ -92,6 +92,9 @@ theorem L023 (h : a ⪯ₙ b) (x : S) : (x ⋏ a) ⪯ₙ (x ⋏ b) :=
 theorem L024 (h : a ⪯ₙ b) (k : a ⪯ₙ c) : a ⪯ₙ (b ⋏ c) :=
   fun z => (L012 a z).symm.le.trans ((L022 h a z).trans (L023 k b z))
 theorem L025 (a b : S) : (a ⋏ b) ⪯ₙ a ∧ (a ⋏ b) ⪯ₙ b := ⟨P3 _ _, L013 _ _⟩
+theorem reflN (a : S) : a ≈ₙ a := fun _ => rfl
+theorem meetEq (h : a ⪯ₙ b) : (a ⋏ b) ≈ₙ a :=
+  (L025 a b).1.antisymm (L024 (reflN a).le h)
 theorem L026 (a b c : S) : ((a ⋏ b) ⋏ c) ⪯ₙ (a ⋏ (b ⋏ c)) := by
   obtain ⟨h,k⟩ := L025 (a ⋏ b) c
   exact L024 (h.trans (L025 a b).1) (L024 (h.trans (L025 a b).2) k)
@@ -105,7 +108,6 @@ theorem L029 (h : a ≈ₙ b) (x : S) : (a ⋏ x) ≈ₙ (b ⋏ x) :=
 theorem swap (a b : S) : (a ⋏ b) ≈ₙ (b ⋏ a) := L019 a b
 theorem L030 (h : a ≈ₙ b) (k : x ≈ₙ y) : (a ⋏ x) ≈ₙ (b ⋏ y) :=
   (L029 h x).trans ((swap b x).trans ((L029 k b).trans (swap y b)))
-theorem reflN (a : S) : a ≈ₙ a := fun _ => rfl
 theorem L031 (h : ¬ Null z) : e z = 0 := by
   unfold e n
   linarith [P5 z z h, P2 z]
@@ -152,8 +154,6 @@ theorem L048 (a b : S) : (a ⊕ₛ b) ≈ₙ (b ⊕ₛ a) ∧ (a ⊕ₛ a) ≈�
   · intro z; rw [L046, L012]; ring
 theorem L049 (a b c : S) : ((a ⊕ₛ b) ⊕ₛ c) ≈ₙ (a ⊕ₛ (b ⊕ₛ c)) :=
   L034 ((L030 (L035 _) (reflN _)).trans ((L028 _ _ _).trans (L030 (reflN _) (L035 _).symm)))
-theorem meetEq (h : a ⪯ₙ b) : (a ⋏ b) ≈ₙ a :=
-  (L025 a b).1.antisymm (L024 (reflN a).le h)
 theorem L050 (a b : S) : (a ⋏ (a ⊕ₛ b)) ≈ₙ a ∧ (a ⊕ₛ (a ⋏ b)) ≈ₙ a := by
   constructor
   · apply meetEq; intro z; rw [L046]; linarith [(L025 a b).2 z]
@@ -176,6 +176,16 @@ theorem L054 (a : S) : (a ⊕ₛ prime a) ≈ₙ i S ∧ o S ⪯ₙ a ∧ a ⪯�
     · rw [L005 _ _ h, L005 _ _ h]
     rw [no, L031 h]; exact L008 _ _
   · rw [L042]; exact (L010 a z).2
+/-- (54'): the decomposition used in Popper's Boolean conclusion. -/
+theorem decomposition (a b : S) : ((a ⋏ b) ⊕ₛ (a ⋏ prime b)) ≈ₙ a := by
+  let m := (a ⋏ b) ⋏ (a ⋏ prime b)
+  have hm : m ⪯ₙ (prime b ⋏ b) :=
+    L024 ((L025 _ _).2.trans (L025 _ _).2) ((L025 _ _).1.trans (L025 _ _).2)
+  have h : m ≈ₙ o S := (hm.trans (L041 b).le).antisymm (L054 m).2.1
+  intro z
+  rw [L046, h z, no, L044]
+  ring
+
 theorem L055 (z : S) : (o S ⋏ z) ≈ₙ o S := meetEq (L054 z).2.1
 end BeforeConnectives
 section WithRestriction
@@ -276,6 +286,12 @@ theorem L080 (x z : S) : n z x = 1 ↔ (prime x ⋏ z) ≈ₙ o S := by
     by rw [L079 (prime x) z, L035 x z]
   rw [hg, L073]
   exact ⟨fun h => (swap _ _).trans h, fun h => (swap _ _).trans h⟩
+/-- (80'): in contrast with Popper's (E), certainty persists. -/
+theorem persists (a b c : S) (h : n b a = 1) : n (b ⋏ c) a = 1 := by
+  apply (L080 _ _).mpr
+  have k := (L080 _ _).mp h
+  exact (L028 _ _ _).symm.trans ((L029 k c).trans (L055 _))
+
 theorem restr (x y z : S) :
     (prime x ⋏ (z ⋏ y)) ≈ₙ ((y ⋏ prime x) ⋏ z) :=
   (L030 (reflN _) (swap z y)).trans ((L028 _ _ _).symm.trans (L029 (swap _ _) _))
@@ -351,13 +367,16 @@ theorem L094 (x : S) : (x ⊕ₛ neg x) ≈ₙ i S := by
   rw [L046, L042]
   have he : n z x + n z (neg x) = 1 + n z (x ⋏ neg x) := T1 x z h
   linarith
+/-- (94'): the two summands in (95) have null overlap. -/
+theorem noOverlap (x : S) : (prime x ⋏ vd x) ≈ₙ o S :=
+  ((L023 (L025 x (neg x)).1 (prime x)).trans (L041 x).le).antisymm
+    (L054 _).2.1
+
 theorem L095 (x : S) : neg x ≈ₙ (prime x ⊕ₛ vd x) := by
   intro z
   have hh := L094 x z
   rw [L046, L042] at hh
-  have upper := (L023 (L025 x (neg x)).1 (prime x) z).trans_eq (L040 x z)
-  have lower := (no z).symm.le.trans ((L054 (prime x ⋏ vd x)).2.1 z)
-  have he := le_antisymm upper lower
+  have he := (noOverlap x z).trans (no z)
   unfold vd
   rw [L046, he]
   linarith [L033 x z]
@@ -374,6 +393,8 @@ theorem sumEq (h : a ≈ₙ b) (k : x ≈ₙ y) : (a ⊕ₛ x) ≈ₙ (b ⊕ₛ 
 theorem negEq (h : a ≈ₙ b) (k : vd a ≈ₙ vd b) : neg a ≈ₙ neg b :=
   (L095 a).trans ((sumEq (L034 h) k).trans (L095 b).symm)
 theorem vdEq (h : x ≈₂ y) : vd x ≈ₙ vd y := L030 (profiles h).1 (profiles h).2
+theorem vdNeg (u : S) : vd (neg u) ≈ₙ vd u :=
+  (L030 (reflN _) (L090 u)).trans (swap _ _)
 theorem L098 (h : x ≈₂ y) (k : a ≈₂ b) : (x ⋏ a) ≈₂ (y ⋏ b) := by
   have f := L030 (profiles h).1 (profiles k).1
   have v := (L091 x a).trans ((L030 (vdEq h) (vdEq k)).trans (L091 y b).symm)
@@ -381,9 +402,7 @@ theorem L098 (h : x ≈₂ y) (k : a ≈₂ b) : (x ⋏ a) ≈₂ (y ⋏ b) := b
 theorem L099 (h : x ≈₂ y) (k : a ≈₂ b) : disj x a ≈₂ disj y b := by
   have f := (L093 x a).trans ((L030 (profiles h).2 (profiles k).2).trans (L093 y b).symm)
   have v := (L092 x a).trans ((L030 (vdEq h) (vdEq k)).trans (L092 y b).symm)
-  have r (u : S) : vd (neg u) ≈ₙ vd u :=
-    (L030 (reflN _) (L090 u)).trans (swap _ _)
-  have nn := negEq f ((r _).trans (v.trans (r _).symm))
+  have nn := negEq f ((vdNeg _).trans (v.trans (vdNeg _).symm))
   exact both_of ((L090 _).symm.trans (nn.trans (L090 _))) f
 theorem L100 (h : x ≈₂ y) (k : a ≈₂ b) : cond x a ≈₂ cond y b :=
   both_of ((L082 a x).trans ((L034 (L030 (profiles h).1 (L034 (profiles k).1))).trans (L082 b y).symm))

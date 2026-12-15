@@ -46,6 +46,10 @@ of the line. The notation ⋏ stands for conjunction, ⊕ₛ for the defined sum
 | 90–95 | Profiles for negation and the quasi-connectives |
 | 96–100 | Bilateral equivalence and substitution |
 
+The primed lines have descriptive names: 25' is `meetEq`, 54' is
+`decomposition`, 64' is `joint`, 71' is `unitN`, 80' is `persists`,
+94' is `noOverlap`, and 97' is `vdNeg` together with `vdEq`.
+
 Formula (86) is the omitted postulate of the earlier fifteen-postulate
 development. P1 is unchanged; P2 through P6 here are P3 through P7 there.
 In particular P2 now means self-certainty, not substitution.

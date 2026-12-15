@@ -162,3 +162,12 @@ The checks exhibit the changing assumptions. -/
 #print axioms Appendix.distributivity
 #print axioms Appendix.factor_tables
 #print axioms Appendix.discard
+
+#print axioms Derivation.meetEq
+#print axioms Derivation.decomposition
+#print axioms Derivation.joint
+#print axioms Derivation.unitN
+#print axioms Derivation.persists
+#print axioms Derivation.noOverlap
+#print axioms Derivation.vdNeg
+#print axioms Derivation.vdEq
