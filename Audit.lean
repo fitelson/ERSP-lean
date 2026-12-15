@@ -176,3 +176,4 @@ The checks exhibit the changing assumptions. -/
 #print axioms Appendix.repair2
 #print axioms Independence.T1_not_QSubst
 #print axioms Independence.T2a_not_QSubst
+#print axioms Derivation.testOrder

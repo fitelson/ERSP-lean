@@ -187,6 +187,13 @@ theorem decomposition (a b : S) : ((a ⋏ b) ⊕ₛ (a ⋏ prime b)) ≈ₙ a :=
   ring
 
 theorem L055 (z : S) : (o S ⋏ z) ≈ₙ o S := meetEq (L054 z).2.1
+/-- A common calculation in (67) and (78). No cancellation is needed. -/
+theorem testOrder (h : ∀ z, n (a ⋏ z) b = 1) : a ⪯ₙ b := by
+  intro z
+  calc
+    n z a = n z (b ⋏ a) := by rw [prod, h, one_mul]
+    _ ≤ n z b := P3 _ _ _
+
 end BeforeConnectives
 section WithRestriction
 variable [WithC2 S] {a b c x y z w : S}
@@ -248,7 +255,7 @@ theorem L066 (h : (a ⋏ prime b) ≈ₙ o S) : a ⪯ₙ b := by
   linarith [L013 a b z]
 theorem L067 (a b : S) : a ⪯ₙ b ↔ ∀ z, n z a = 1 → n z b = 1 :=
   ⟨fun h z k => le_antisymm (L010 _ _).2 (k.symm.le.trans (h z)),
-   fun h => L066 (joint (h _ (L064 a b).1) (L064 a b).2)⟩
+   fun h => testOrder fun z => h _ (L011 a z)⟩
 theorem cert (h : ∀ z, n z a = 1 ↔ n z b = 1) : a ≈ₙ b :=
   ((L067 a b).mpr fun z => (h z).mp).antisymm ((L067 b a).mpr fun z => (h z).mpr)
 theorem L068 (h : ∀ z, q z a = q z b) : a ≈ₙ b :=
@@ -276,9 +283,9 @@ theorem L075 (y : S) : cond y zero ⪯ₙ prime y :=
 theorem L076 (h : a ⪯ₙ prime y) : (a ⋏ y) ≈ₙ o S :=
   (L030 (reflN a) (L035 y).symm).trans (L065 h)
 theorem L077 (h : a ⪯ₙ prime y) : n a (cond y zero) = 1 := (L073 _ _).mpr (L076 h)
-theorem L078 (y : S) : (prime y ⋏ prime (cond y zero)) ≈ₙ o S :=
-  joint (L077 (L025 _ _).1) (L014 _ _)
-theorem L079 (y : S) : cond y zero ≈ₙ prime y := (L075 y).antisymm (L066 (L078 y))
+theorem L078 (y : S) : prime y ⪯ₙ cond y zero :=
+  testOrder fun z => L077 (L025 (prime y) z).1
+theorem L079 (y : S) : cond y zero ≈ₙ prime y := (L075 y).antisymm (L078 y)
 theorem unitN (a : S) : (a ⋏ one) ≈ₙ a := (L030 (reflN a) L071).trans (L043 a)
 /-- The false consequent yields the certainty test before regularity. -/
 theorem L080 (x z : S) : n z x = 1 ↔ (prime x ⋏ z) ≈ₙ o S := by
