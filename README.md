@@ -69,7 +69,7 @@ Only at the representation stage are [measures](ERSP/Measure.lean) and
 
 ### Section 5, converse
 
-[Soundness](ERSP/Soundness.lean) proves (P) as `kap_mul`; (D) is
+[Soundness](ERSP/Soundness.lean) proves (P) as `kap_mul`; (Res) is
 `rho_restrict` in Measure. `Model.instERSP` verifies each axiom.
 `Model.eq_of_biEq` uses `false_le` and `false_eq` to separate different
 falsity regions and then applies that argument to negations.
@@ -108,13 +108,16 @@ is used.
 `Independence.minimal` proves that a selection from the fifteen clauses
 and the optional substitution principle entails all sixteen exactly if
 it includes every clause except possibly substitution. This is minimality
-by deletion, not a lower bound on other presentations. P3 uses a signed
+by deletion, not a lower bound on other presentations. `Subst` denotes
+(86), which compares N-profiles. Neither (86) nor (87) is a postulate.
+`T1_not_QSubst` and `T2a_not_QSubst` verify that the two indicated
+countermodels do not satisfy the Q-profile version (87). P3 uses a signed
 two-world table, permitted because Q is real-valued before the bounds are
 proved. Every other witness is [0,1]-valued.
 
 [Appendix](ERSP/Appendix.lean) permits null worlds. It checks the
 correspondence with the three-element factor, the opening one-world
 example, totalized conditionalization, deletion of null events, both
-cases of additivity, the repair of 5', the counterexamples to 5' and 2',
+cases of additivity, the repair of 5', the counterexamples to 5' and 2', the exact repair of 2',
 and the distributivity and absorption calculations. Entailment here is
 the semantic non-falsity test; no ERS metatheory is imported.

@@ -155,6 +155,25 @@ theorem counter5 :
   refine ⟨?_, ?_, by decide, by unfold entails; decide, by unfold entails; decide, ?_, ?_, by norm_num⟩
   all_goals norm_num [show T ≠ F by decide, show T ≠ V by decide, p, atFalse, active, truth, domain, A, B, C, H, arrow, join, show F ≠ T by decide, show V ≠ T by decide]
 
+/-- Under the premises of 2', only positive false mass gives probability zero. -/
+theorem repair2 (a b : W → Value) (ha : ∀ w, a w ≠ F) (hb : ∀ w, neg (b w) ≠ F) :
+    p m a b = 0 ↔ 0 < m.c {w | b w = F} := by
+  have casesB : ∀ x : Value, neg x ≠ F → (x = F ∨ x = V) := by decide
+  have hd : active a ∩ domain b = {w | b w = F} := by
+    ext w
+    rcases casesB (b w) (hb w) with h|h <;> simp [active,domain,ha,h,show V ≠ F by decide,show F ≠ V by decide]
+  have ht : active a ∩ truth b = ∅ := by
+    ext w
+    rcases casesB (b w) (hb w) with h|h <;> simp [truth,h,show V ≠ T by decide,show F ≠ T by decide]
+  have h0 : m.c ∅ = 0 := by
+    have h := m.add ∅ ∅ (by simp)
+    rw [Set.union_empty] at h
+    linarith
+  rw [p,hd,ht,h0,zero_div]
+  split
+  · rename_i h; simp [h]
+  · rename_i h; exact iff_of_true rfl (lt_of_le_of_ne (m.nonneg _) (Ne.symm h))
+
 theorem counter2 :
     (∀ w, C w ≠ F ∧ neg (arrow F T) ≠ F) ∧
     atFalse.c (active C) > 0 ∧ atFalse.c (active C ∩ domain (fun _ => arrow F T)) = 0 ∧

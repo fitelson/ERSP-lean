@@ -85,6 +85,23 @@ theorem minimal (K : Set Law) :
   · intro h S _ hk
     exact equivalent.mp fun j hj => hk j (h j hj)
 
+/-- (S) is (86), not (87). The T1 and T2a witnesses separate the
+two principles once one of those clauses is removed. -/
+def QSubst (S : Type) [TriOps S] :=
+  ∀ a b : S, (∀ z, Q a z = Q b z) → ∀ w, Q w a = Q w b
+
+theorem not_QSubst (r : Table (Fin 3))
+    (h : ∀ z, r.Q 1 z = r.Q 2 z) (k : r.Q 0 1 ≠ r.Q 0 2) :
+    ¬ @QSubst _ r.realOps := by
+  intro hs
+  have e := hs 1 2 (fun z => congrArg (fun q : ℚ => (q : ℝ)) (h z)) 0
+  exact k (Rat.cast_injective (α := ℝ) e)
+
+theorem T1_not_QSubst : ¬ @QSubst _ omitT1.realOps :=
+  not_QSubst _ (by decide +kernel) (by decide +kernel)
+theorem T2a_not_QSubst : ¬ @QSubst _ omitT2a.realOps :=
+  not_QSubst _ (by decide +kernel) (by decide +kernel)
+
 #print axioms equivalent
 #print axioms witnesses
 #print axioms minimal

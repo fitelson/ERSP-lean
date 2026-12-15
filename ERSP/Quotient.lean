@@ -156,14 +156,9 @@ theorem tc_neg (x : S) : tc (neg x) = fc x :=
 
 theorem fc_neg (x : S) : fc (neg x) = tc x := rfl
 theorem coord_zero : tc (zero : S) = ⊥ ∧ fc (zero : S) = ⊤ := by
-  have hf : fc (zero : S) = ⊤ := by
-    by_contra h
-    obtain ⟨z,hz⟩ := cls_surj (fc (zero : S))ᶜ
-    have hn : ¬ Null z := fun k => h (compl_eq_bot.mp (hz.symm.trans ((null_iff _).mp k)))
-    have he : Q (zero : S) z = 1 := by
-      rw [Q_eq_rho, hz]
-      exact (muM S).rho_no_false compl_inf_eq_bot
-    exact one_ne_zero (he.symm.trans (not_not.mp hn))
+  have h : Q (zero : S) zero = 1 := (L061 _ _).mpr (P2 _)
+  have h0 := (null_iff (zero : S)).mp (fun e => one_ne_zero (h.symm.trans e))
+  have hf : fc (zero : S) = ⊤ := by rw [fc, h0, compl_bot]
   exact ⟨by simpa only [hf, inf_top_eq] using tc_inf_fc (zero : S), hf⟩
 theorem cls_vd_conj (x y : S) : cls (vd (conj x y)) = cls (vd x) ⊓ cls (vd y) :=
   (cls_eq_iff _ _).mpr (L091 x y)
