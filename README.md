@@ -11,8 +11,8 @@ the forward derivation.
 With Git and [elan](https://github.com/leanprover/elan) installed, run
 
 ```sh
-git clone https://github.com/fitelson/ERSP-Minimal-lean.git
-cd ERSP-Minimal-lean
+git clone https://github.com/fitelson/ERSP-lean.git
+cd ERSP-lean
 lake exe cache get
 lake build
 lake env lean Audit.lean
