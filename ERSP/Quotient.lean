@@ -54,6 +54,11 @@ noncomputable instance : BooleanAlgebra (B S) where
     exact inf_eq_left.mp ((cls_eq_iff _ _).mpr (L055 x))
   sdiff_eq _ _ := rfl
   himp_eq _ _ := rfl
+/-- The numerical comparison is exactly the order induced on classes. -/
+theorem order_iff (x y : S) : cls x ≤ cls y ↔ x ⪯ₙ y := by
+  rw [← inf_eq_left, ← cls_conj, cls_eq_iff]
+  exact ⟨fun h => h.symm.le.trans (L025 x y).2, meetEq⟩
+
 theorem cls_one : cls (one : S) = ⊤ := (cls_eq_iff _ _).mpr L071
 theorem null_iff (z : S) : Null z ↔ cls z = ⊥ := (L058 z).trans (cls_eq_iff _ _).symm
 theorem top_ne_bot' : (⊤ : B S) ≠ ⊥ := by

@@ -171,3 +171,4 @@ The checks exhibit the changing assumptions. -/
 #print axioms Derivation.noOverlap
 #print axioms Derivation.vdNeg
 #print axioms Derivation.vdEq
+#print axioms Derivation.order_iff
